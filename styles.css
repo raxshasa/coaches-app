@@ -36,6 +36,7 @@ b{font-weight:700}
 .small{font-size:13.5px;color:var(--mute)}
 .num{font-variant-numeric:tabular-nums}
 .scroll{overflow-x:auto;border-radius:var(--r);box-shadow:var(--shadow)}
+@media(max-width:700px){main>.scroll{margin:0 calc(-1 * max(4vw,16px) + 8px)}}
 .loading,.empty{color:var(--mute)}
 ::selection{background:var(--lilac);color:#1b0d2b}
 
@@ -179,6 +180,29 @@ label input,label select,label textarea{text-transform:none;letter-spacing:0;col
 .card.next .fitbar i{background:#fff}
 .past{margin-top:26px}.past .cards{margin-top:14px;opacity:.8}
 
+/* training day: the plan takes over the home screen */
+.today{background:var(--card);border-radius:24px;padding:20px 18px 18px;margin:0 0 30px;box-shadow:0 0 0 3px var(--green),0 20px 40px -20px rgba(10,58,38,.6);position:relative;overflow:hidden}
+.today::before{content:"";position:absolute;inset:0 0 auto 0;height:8px;background:repeating-linear-gradient(90deg,var(--green) 0 22px,var(--purple-deep) 22px 44px)}
+.today .kicker{font-family:var(--display);font-weight:800;font-size:15px;letter-spacing:.14em;text-transform:uppercase;color:var(--purple);margin:8px 0 2px}
+.today h1{margin-bottom:8px}
+.today .crowd{margin:6px 0 16px}
+.livebar{background:var(--green);color:var(--on-green);border-radius:14px;padding:12px 14px;font-size:16px;margin:0 0 16px;box-shadow:inset 0 -3px 0 var(--purple-deep)}
+.livebar b{color:#fff}
+.plan li.now .blk{background:var(--purple-bg);border-radius:14px;padding:10px 12px 14px 22px;margin:-6px 0 10px}
+.plan li.now .blk::before{left:-1px;top:13px;width:14px;height:14px;animation:beat 1.6s ease-in-out infinite}
+.plan li.now .time{color:var(--purple)}
+.plan li.now .bt b{font-size:19px}
+.plan li.now .ctag{color:var(--purple)}
+.plan li.done{opacity:.45}
+.plan li.done .desc{display:none}
+.earlier{margin:0 0 10px}
+.earlier summary{cursor:pointer;font-size:14px;font-weight:700;color:var(--mute);padding:6px 0;list-style:none;display:flex;align-items:center;gap:8px}
+.earlier summary::-webkit-details-marker{display:none}
+.earlier summary::before{content:"›";display:inline-block;font-size:20px;line-height:1;transition:transform .15s}
+.earlier[open] summary::before{transform:rotate(90deg)}
+.earlier .plan{margin-top:6px}
+@keyframes beat{50%{box-shadow:0 0 0 4px var(--card),0 0 0 9px color-mix(in srgb,var(--c,var(--c-other)) 30%,transparent)}}
+
 /* plan-length bar */
 .fitbar{display:inline-block;width:64px;height:6px;border-radius:99px;background:var(--line);overflow:hidden;vertical-align:middle}
 .fitbar i{display:block;height:100%;border-radius:99px;background:var(--maybe)}
@@ -191,22 +215,29 @@ label input,label select,label textarea{text-transform:none;letter-spacing:0;col
 /* ---------- availability grid ---------- */
 .key{font-size:13.5px;color:var(--mute);display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-top:12px}
 .key .g{margin-left:6px}.key .g:first-child{margin-left:0}
-.grid{border-collapse:separate;border-spacing:0;width:100%;background:var(--card);font-size:14.5px}
-.grid th,.grid td{padding:7px 6px;border-bottom:1px solid var(--line);text-align:center;white-space:nowrap}
-.grid thead th{font-family:var(--display);font-size:16px;font-weight:800;text-transform:uppercase;letter-spacing:.04em;color:var(--on-green);background:var(--green);position:sticky;top:0;padding:10px 6px}
+.grid{border-collapse:separate;border-spacing:0;width:100%;table-layout:fixed;background:var(--card);font-size:14.5px}
+.grid col.c-day{width:62px}.grid col.c-in{width:40px}
+.grid th,.grid td{padding:6px 2px;border-bottom:1px solid var(--line);text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.grid thead th{font-family:var(--display);font-size:15px;font-weight:800;text-transform:uppercase;letter-spacing:.02em;color:var(--on-green);background:var(--green);position:sticky;top:0;padding:10px 2px}
+.grid thead th:first-child{text-align:left;padding-left:12px}
+.grid tbody th a{display:flex;flex-direction:column;line-height:1}
+.gd{font-family:var(--display);font-weight:900;font-size:22px;color:var(--ink)}
+.gm{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--mute);margin-top:2px}
+.fest-key{display:inline-block;width:18px;height:12px;border-radius:3px;background:var(--yes-bg);border:1px solid var(--yes);margin-left:6px}
 .grid thead th.mine{color:var(--lilac)}
-.grid tbody th{text-align:left;font-weight:700;padding-left:14px}
+.grid tbody th{text-align:left;font-weight:700;padding-left:12px}
 .grid tbody th a{text-decoration:none}
 .grid tbody tr:last-child>*{border-bottom:0}
 .grid tbody tr:nth-child(even){background:var(--soft)}
 .grid tr.fest{background:var(--yes-bg)!important}
 .grid td.num{font-family:var(--display);font-weight:800;font-size:19px;color:var(--green)}
 @media(prefers-color-scheme:dark){.grid td.num{color:#7fd3a6}}
-.g{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:9px;font-weight:800}
+.g{display:inline-grid;place-items:center;width:min(30px,100%);aspect-ratio:1;border-radius:9px;font-weight:800;vertical-align:middle}
+.key .g{width:28px}
 .g-yes{background:var(--yes);color:#fff}.g-maybe{background:var(--maybe-bg);color:var(--maybe)}
 .g-no{background:var(--no-bg);color:var(--no)}.g-none{color:var(--mute);background:transparent}
 .g.lead{outline:2.5px solid var(--purple);outline-offset:2px}
-.gbtn{background:none;border:0;padding:3px;cursor:pointer;border-radius:11px}
+.gbtn{background:none;border:0;padding:3px;cursor:pointer;border-radius:11px;width:100%;max-width:40px;display:inline-grid;place-items:center}
 .gbtn:hover{background:var(--purple-bg)}
 
 /* ---------- session page + plan timeline ---------- */

@@ -1,8 +1,8 @@
 // Service worker: lets the installed app open with no signal.
 // Network first for the app's own files (so a deploy shows up straight away), the cached copy when offline.
 // /api/ is never cached.
-const CACHE = 'u7-v2';
-const SHELL = ['/', '/index.html', '/styles.css', '/app.js', '/store.js', '/seed.json', '/icons/icon.svg', '/icons/icon-192.png', '/manifest.webmanifest',
+const CACHE = 'u7-v3';
+const SHELL = ['/', '/index.html', '/styles.css', '/app.js', '/store.js', '/seed.json', '/icons/icon.svg', '/icons/icon-192-v2.png', '/manifest.webmanifest',
   '/fonts/big-shoulders.woff2', '/fonts/barlow-400.woff2', '/fonts/barlow-500.woff2', '/fonts/barlow-600.woff2', '/fonts/barlow-700.woff2'];
 
 self.addEventListener('install', e => {

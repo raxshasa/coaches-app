@@ -4,8 +4,9 @@ Who's coaching on Sunday, and the plan for the session. A static web app with no
 
 ## What it does
 - **Sundays** (`#sundays`): every session this season (10:00–11:30) with Yes / Maybe / No buttons for you, the tally, the lead coach and whether there's a plan.
+- **Training day**: on a Sunday with a plan, the home screen opens on "Today's plan": a live bar (starts in / now on, time left, what's next), the block on now highlighted and blocks already done folded away. It refreshes every 30 seconds, London time.
 - **A Sunday** (`#s-YYYY-MM-DD`): pick the lead coach, see who's in, build or edit the plan, copy it as text for the group chat, mark it as a festival (availability only, no plan) or remove it.
-- **Who's in** (`#grid`): the whole season as a grid, coaches across, Sundays down. Tap your own column to cycle your answer.
+- **Who's in** (`#grid`): the whole season as a grid, coaches across, Sundays down, fitted to the screen width (long names are cut short). Tap your own column to cycle your answer.
 - **Modules** (`#modules`): the drill library. Each has a title, a type (warm-up, drill, game, break, closeout), a minimum time and a short description. Archive hides one from the planner without breaking old plans.
 - **Setup** (`#setup`): people (coach, or admin who doesn't coach), season dates, removed Sundays (bring back), festivals, backup download.
 

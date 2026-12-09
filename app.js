@@ -23,6 +23,8 @@ const today = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/London'
 const fmt = (s, o) => parseD(s).toLocaleDateString('en-GB', Object.assign({ timeZone: 'UTC' }, o));
 const dayLong = s => fmt(s, { weekday: 'long', day: 'numeric', month: 'long' });
 const dayShort = s => fmt(s, { weekday: 'short', day: 'numeric', month: 'short' });
+// minutes since 10:00 right now, London time (negative before kick-off)
+const nowMins = () => { const [h, m] = new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/London', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).format(new Date()).split(':').map(Number); return h * 60 + m - START; };
 const clock = m => { const t = START + m; return Math.floor(t / 60) + ':' + String(t % 60).padStart(2, '0'); };
 function sundays(start, end) {
   const out = [], d = parseD(start);
@@ -158,13 +160,15 @@ function sundayCard(d, next) {
 function renderSundays() {
   const t = today(), list = sessions(), up = list.filter(d => d >= t), past = list.filter(d => d < t).reverse();
   const todo = iCoach() ? up.filter(d => !answer(d, me)).length : 0;
-  app.innerHTML = `<section class="head">
+  const hero = up[0] === t && !isFestival(t);
+  const cards = hero ? up.slice(1) : up;
+  app.innerHTML = `${hero ? todayHero(t) : ''}<section class="head">
       <p class="eyebrow">U7 coaching · Season ${season().start.slice(0, 4)}–${season().end.slice(2, 4)}</p>
-      <h1>Sundays</h1>
+      ${hero ? '<h2>Coming up</h2>' : '<h1>Sundays</h1>'}
       <p class="lede">${up.length ? up.length + ' to go this season' : 'No more Sundays this season'}</p>
       ${todo ? `<p class="nudge">You haven't answered ${todo} Sunday${todo === 1 ? '' : 's'} yet.</p>` : ''}
     </section>
-    <div class="cards">${up.map(d => sundayCard(d, up[0])).join('') || '<p class="empty">Nothing coming up. Set the season dates in Setup.</p>'}</div>
+    <div class="cards">${cards.map(d => sundayCard(d, cards[0])).join('') || '<p class="empty">Nothing coming up. Set the season dates in Setup.</p>'}</div>
     ${past.length ? `<div class="past"><button class="btn ghost" data-act="past" type="button">${showPast ? 'Hide' : 'Show'} past Sundays (${past.length})</button>
       ${showPast ? `<div class="cards">${past.map(d => sundayCard(d)).join('')}</div>` : ''}</div>` : ''}`;
 }
@@ -179,26 +183,61 @@ function renderGrid() {
   };
   app.innerHTML = `<section class="head"><h1>Who's in</h1>
     <p class="lede">Every Sunday left this season.${iCoach() ? ' Tap your column to change your answer.' : ''}</p>
-    <p class="key"><span class="g g-yes">✓</span> yes <span class="g g-maybe">?</span> maybe <span class="g g-no">✗</span> no <span class="g g-none lead">·</span> lead coach</p></section>
+    <p class="key"><span class="g g-yes">✓</span> yes <span class="g g-maybe">?</span> maybe <span class="g g-no">✗</span> no <span class="g g-none lead">·</span> lead <span class="fest-key"></span> festival</p></section>
     <div class="scroll"><table class="grid">
-      <thead><tr><th>Sunday</th>${cs.map(p => `<th class="${p.id === me ? 'mine' : ''}">${esc(p.name)}</th>`).join('')}<th>In</th></tr></thead>
-      <tbody>${list.map(d => `<tr class="${isFestival(d) ? 'fest' : ''}"><th><a href="#s-${d}">${esc(dayShort(d))}</a>${isFestival(d) ? ' <span class="tag f">Festival</span>' : ''}</th>
+      <colgroup><col class="c-day">${cs.map(() => '<col>').join('')}<col class="c-in"></colgroup>
+      <thead><tr><th>Sun</th>${cs.map(p => `<th class="${p.id === me ? 'mine' : ''}" title="${esc(p.name)}">${esc(p.name)}</th>`).join('')}<th>In</th></tr></thead>
+      <tbody>${list.map(d => `<tr class="${isFestival(d) ? 'fest' : ''}"><th><a href="#s-${d}"><span class="gd">${fmt(d, { day: 'numeric' })}</span><span class="gm">${fmt(d, { month: 'short' })}</span></a></th>
         ${cs.map(p => cell(d, p)).join('')}<td class="num">${counts(d).yes.length}</td></tr>`).join('')}</tbody>
     </table></div>`;
+}
+
+// where the session is right now: { i: index of the block on now, or -1; text }
+function liveState(blocks) {
+  const n = nowMins(), tot = total(blocks);
+  if (n < 0) return { i: -1, done: -1, text: n > -120 ? `Starts in ${-n} min` : 'Starts at 10:00' };
+  if (n >= tot) return { i: -1, done: blocks.length, text: 'Session finished. Nice work.' };
+  let t = 0;
+  for (let i = 0; i < blocks.length; i++) {
+    if (n < t + blocks[i].mins) {
+      const nx = blocks[i + 1] ? ` · Next: ${esc(mod(blocks[i + 1].moduleId).title)} at ${clock(t + blocks[i].mins)}` : '';
+      return { i, done: i, text: `<b>Now: ${esc(mod(blocks[i].moduleId).title)}</b> · ${t + blocks[i].mins - n} min left${nx}` };
+    }
+    t += blocks[i].mins;
+  }
 }
 
 function planView(date) {
   const p = plan(date);
   if (!hasPlan(date)) return `<p class="empty">No plan yet.</p>
     <div class="row-btns"><button class="btn" type="button" data-act="edit">Build the plan</button></div>`;
+  const live = date === today() ? liveState(p.blocks) : null;
   let t = 0;
-  const rows = p.blocks.map(b => { const m = mod(b.moduleId), at = clock(t); t += b.mins;
-    return `<li class="cat-${esc(m.cat || 'other')}"><span class="time">${at}</span><div class="blk"><p class="bt"><b>${esc(m.title)}</b><span class="mins">${b.mins}′</span></p><p class="ctag">${esc(catName(m.cat))}</p>${m.desc ? `<p class="desc">${esc(m.desc)}</p>` : ''}</div></li>`; }).join('');
+  const lis = p.blocks.map((b, i) => { const m = mod(b.moduleId), at = clock(t); t += b.mins;
+    const st = live ? (i === live.i ? ' now' : i < live.done ? ' done' : '') : '';
+    return `<li class="cat-${esc(m.cat || 'other')}${st}"><span class="time">${at}</span><div class="blk"><p class="bt"><b>${esc(m.title)}</b><span class="mins">${b.mins}′</span></p><p class="ctag">${i === (live && live.i) ? 'On now · ' : ''}${esc(catName(m.cat))}</p>${m.desc ? `<p class="desc">${esc(m.desc)}</p>` : ''}</div></li>`; });
+  // mid-session, the blocks already done fold away so "on now" sits at the top
+  const fold = live && live.i > 0 ? live.i : 0;
+  const rows = lis.slice(fold).join('');
+  const earlier = fold ? `<details class="earlier"><summary>Earlier: ${fold} done</summary><ol class="plan">${lis.slice(0, fold).join('')}</ol></details>` : '';
   const who = p.editedBy ? `Last edited by ${nameOf(p.editedBy)}${p.editedAt ? ', ' + new Date(p.editedAt).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }) : ''}` : '';
-  return `<p class="fitline">${fitBar(t)}<span><b>${t}</b> of ${SESSION_MINS} min · ${fitNote(t)}</span></p>
-    <ol class="plan">${rows}<li class="end"><span class="time">${clock(t)}</span><div class="blk"><b>Finish</b></div></li></ol>
+  return `${live ? `<p class="livebar">${live.text}</p>` : `<p class="fitline">${fitBar(t)}<span><b>${t}</b> of ${SESSION_MINS} min · ${fitNote(t)}</span></p>`}
+    ${earlier}<ol class="plan">${rows}<li class="end"><span class="time">${clock(t)}</span><div class="blk"><b>Finish</b></div></li></ol>
     <p class="small">${who}</p>
-    <div class="row-btns"><button class="btn" type="button" data-act="edit">Edit plan</button><button class="btn ghost" type="button" data-act="copy">Copy as text</button></div>`;
+    <div class="row-btns"><button class="btn${live ? ' ghost' : ''}" type="button" data-act="edit">Edit plan</button><button class="btn ghost" type="button" data-act="copy">Copy as text</button></div>`;
+}
+
+// On a training Sunday the plan is the first thing on the home screen
+function todayHero(d) {
+  const p = plan(d), c = counts(d);
+  return `<section class="today">
+    <p class="kicker">Today · Training 10:00–11:30</p>
+    <h1>Today's plan</h1>
+    <p class="meta"><span>${p && p.lead ? `<span class="lbl">Lead</span> <b>${nameOf(p.lead)}</b>` : '<span class="warn">No lead</span>'}</span></p>
+    <div class="crowd">${avatars(d)}<span class="tally">${tally(c)}</span></div>
+    <div class="today-plan" data-date="${d}">${hasPlan(d) ? planView(d).replace(/data-act="copy"/, `data-act="copy" data-date="${d}"`).replace(/<button class="btn[^"]*" type="button" data-act="edit">Edit plan<\/button>/, `<a class="btn ghost" href="#s-${d}">Open to edit</a>`)
+      : `<p class="empty">No plan for today yet.</p><div class="row-btns"><a class="btn" href="#s-${d}">Open today</a></div>`}</div>
+  </section>`;
 }
 
 function planEditor(date) {
@@ -438,7 +477,7 @@ document.addEventListener('click', async e => {
     if (ds.iam) { setMe(ds.iam); return; }
     if (ds.act === 'past') { showPast = !showPast; render(); return; }
     if (ds.act === 'who') { openWho(); return; }
-    if (ds.act === 'copy') { copyText(planText(route().slice(2))); return; }
+    if (ds.act === 'copy') { copyText(planText(ds.date || route().slice(2))); return; }
     if (ds.act === 'backup') {
       const blob = new Blob([JSON.stringify(D, null, 2)], { type: 'application/json' });
       const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `u7-coaches-${today()}.json`; a.click();
@@ -563,6 +602,14 @@ document.addEventListener('visibilitychange', async () => {
   if (document.querySelector('dialog[open]') || (document.activeElement && /INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName))) return;
   try { await reload(); render(); } catch (e) {}
 });
+
+// training day: refresh the "now" marker every 30 s, unless someone's mid-edit
+setInterval(() => {
+  if (!D || draft || document.hidden || document.querySelector('dialog[open]')) return;
+  if (document.activeElement && /INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)) return;
+  const r = route(), t = today();
+  if ((r === 'sundays' || r === 's-' + t) && sessions().includes(t) && hasPlan(t)) { const y = scrollY; render(); scrollTo(0, y); }
+}, 30000);
 
 /* ---------- install ---------- */
 let installEvt = null;
