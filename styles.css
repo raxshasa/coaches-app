@@ -152,6 +152,7 @@ label input,label select{font-weight:400}
 /* modules + setup */
 .mods,.people,.plain{list-style:none;padding:0;margin:0}
 .mod{display:flex;justify-content:space-between;gap:12px;align-items:flex-start;padding:12px 0;border-bottom:1px solid var(--line)}
+.mod>.btn{flex:none}
 .mod:last-child{border-bottom:0}
 .people li{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:6px 0}
 .people input{flex:1;min-width:120px}
@@ -164,6 +165,7 @@ dialog::backdrop{background:rgba(8,20,14,.55)}
 .pick{display:flex;flex-wrap:wrap;gap:8px}
 .pick .btn{font-weight:600}
 #picker .pick .btn{text-align:left}
+#add-me{margin-top:16px}
 
 .toast{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom));transform:translate(-50%,20px);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;font-weight:600;opacity:0;pointer-events:none;transition:.25s;z-index:20;max-width:90vw}
 .toast.on{opacity:1;transform:translate(-50%,0)}
