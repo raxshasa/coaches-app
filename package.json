@@ -1,0 +1,6 @@
+{
+  "name": "coaches-app",
+  "private": true,
+  "description": "Guildfordians U7 coaches: Sunday availability and session plans",
+  "engines": { "node": ">=18" }
+}

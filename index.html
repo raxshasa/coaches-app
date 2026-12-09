@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0e4d33">
+<meta name="description" content="Guildfordians U7 coaches: who's in on Sunday, and the session plan.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<link rel="icon" href="icons/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="U7 Coaches">
+<title>Guildfordians U7 Coaches</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="#sundays"><img src="icons/icon.svg" alt="" width="34" height="34"><span>Guildfordians <b>U7s</b></span></a>
+  <button class="me" id="me-btn" type="button" hidden></button>
+  <nav id="nav" aria-label="Sections">
+    <a href="#sundays"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5.5h14V20H5zM5 10h14M9 3v4M15 3v4"/></svg><span>Sundays</span></a>
+    <a href="#grid"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16v16H4zM4 9.3h16M4 14.7h16M9.3 4v16M14.7 4v16"/></svg><span>Who's in</span></a>
+    <a href="#modules"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h7v6H4zM13 5h7v6h-7zM4 13h7v6H4zM13 13h7v6h-7z"/></svg><span>Modules</span></a>
+    <a href="#setup"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7zM2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6M16 4.3a3.5 3.5 0 0 1 0 6.4M18 14.4c2.1.7 3.5 2.8 3.5 5.6"/></svg><span>Setup</span></a>
+  </nav>
+</header>
+<main id="app"><p class="loading">Loading…</p></main>
+<footer class="foot">
+  <button class="btn ghost" id="install-btn" type="button" hidden>Install the app</button>
+  <p class="small" id="ios-hint" hidden>To add this to your home screen: tap Share in Safari, then <b>Add to Home Screen</b>.</p>
+  <p class="small" id="foot-note"></p>
+</footer>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<dialog id="confirm"><form method="dialog"><p id="confirm-text"></p><div class="row-btns"><button class="btn ghost" value="no">Cancel</button><button class="btn danger" value="yes" id="confirm-yes">Confirm</button></div></form></dialog>
+<dialog id="whoami"><div id="whoami-body"></div></dialog>
+<dialog id="picker"><div id="picker-body"></div></dialog>
+<script src="store.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

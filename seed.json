@@ -1,0 +1,25 @@
+{
+  "season": { "start": "2026-12-20", "end": "2027-05-30", "removed": [], "festivals": [] },
+  "coaches": [
+    { "id": "ben", "name": "Ben", "role": "coach" },
+    { "id": "olly", "name": "Olly", "role": "coach" }
+  ],
+  "modules": [
+    { "id": "warm-up-run", "cat": "warmup", "mins": 5, "title": "Warm-up run",
+      "desc": "Steady run, stopping for star jumps, high knees and bum kicks on the move. Mix in changes of pace. Keep it dynamic and fun." },
+    { "id": "assault-course", "cat": "drill", "mins": 15, "title": "Assault course race",
+      "desc": "Out: 4 hurdles, 4 posts close enough to side-step through, try box. Back: ladder (a foot in every box), then a moving back/side pass with a coach and back again, score in the final try box." },
+    { "id": "gauntlet", "cat": "drill", "mins": 15, "title": "Gauntlet",
+      "desc": "Needs a description: add how we run it and the variations." },
+    { "id": "passing-lanes", "cat": "drill", "mins": 15, "title": "Passing lanes",
+      "desc": "Four attacking lanes marked with cones, 6 cones for defenders. Defenders can't come forward and only need to touch the attacker." },
+    { "id": "small-sided-games", "cat": "game", "mins": 20, "title": "3v3 / 4v4 games",
+      "desc": "Max 4-a-side on max 20 × 12 m, size 3 ball, 10 min per game. Tag rules: no tackling, no kicking, no diving to score, pass within 3 seconds of a tag." },
+    { "id": "prison-break", "cat": "game", "mins": 15, "title": "Prison Break",
+      "desc": "Donut marker in each square, kids circle it, hand on the shoulder in front, inside foot touching the marker. Four guards outside. On \"Prison break!\" they escape past the guards. Two tags each; lose both and you're a guard. Last prisoner wins." },
+    { "id": "drink-break", "cat": "break", "mins": 5, "title": "Drink break", "desc": "" },
+    { "id": "snack-break", "cat": "break", "mins": 5, "title": "Drink and snack break", "desc": "" },
+    { "id": "treds", "cat": "closeout", "mins": 5, "title": "TREDS closeout",
+      "desc": "Teamwork, Respect, Enjoyment, Discipline, Sportsmanship." }
+  ]
+}
