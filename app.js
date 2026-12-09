@@ -84,6 +84,13 @@ function tally(c) {
   if (c.none.length) bits.push(`<span class="t-none">${c.none.length} to reply</span>`);
   return bits.join('');
 }
+const initials = n => String(n).split(/\s+/).filter(Boolean).map(w => w[0]).join('').slice(0, 2).toUpperCase();
+// one disc per coach, ringed and filled by their answer
+const avatars = date => `<span class="avs">${coaches().map(p => { const v = answer(date, p.id);
+  return `<span class="av av-${v || 'none'}" title="${esc(p.name)}: ${v ? ANS[v] : 'no reply'}">${esc(initials(p.name))}</span>`; }).join('')}</span>`;
+const daysTo = d => Math.round((parseD(d) - parseD(today())) / 864e5);
+const when = d => { const n = daysTo(d); return n === 0 ? 'Today' : n === 1 ? 'Tomorrow' : n > 0 ? `In ${n} days` : ''; };
+const fitBar = mins => `<span class="fitbar${mins > SESSION_MINS ? ' over' : mins === SESSION_MINS ? ' full' : ''}" aria-hidden="true"><i style="width:${Math.min(100, Math.round(mins / SESSION_MINS * 100))}%"></i></span>`;
 function fitNote(mins) {
   if (mins === SESSION_MINS) return '<span class="fit ok">Fills the session</span>';
   if (mins < SESSION_MINS) return `<span class="fit short">${SESSION_MINS - mins} min to fill</span>`;
@@ -129,18 +136,20 @@ async function setAvail(date, id, v) {
 
 /* ---------- views ---------- */
 function sundayCard(d, next) {
-  const c = counts(d), p = plan(d), fest = isFestival(d), mins = p ? total(p.blocks) : 0;
-  const lead = p && p.lead ? `Lead: <b>${nameOf(p.lead)}</b>` : '<span class="warn">No lead yet</span>';
-  const pl = fest ? '' : ` · ${hasPlan(d) ? `Plan: ${mins} min${mins === SESSION_MINS ? '' : ' <span class="warn">(' + (mins < SESSION_MINS ? 'short' : 'over') + ')</span>'}` : '<span class="warn">No plan yet</span>'}`;
-  const yes = c.yes.length ? `<p class="names">${c.yes.map(x => esc(x.name)).join(', ')}</p>` : '';
-  return `<article class="card${fest ? ' fest' : ''}${d === next ? ' next' : ''}">
+  const c = counts(d), p = plan(d), fest = isFestival(d), mins = p ? total(p.blocks) : 0, big = d === next;
+  const lead = p && p.lead ? `<span class="lbl">Lead</span> <b>${nameOf(p.lead)}</b>` : '<span class="warn">No lead yet</span>';
+  const pl = fest ? '<span class="lbl">Festival day</span>' : hasPlan(d)
+    ? `<span class="lbl">Plan</span> <b>${mins}/${SESSION_MINS}</b>${fitBar(mins)}` : '<span class="warn">No plan yet</span>';
+  return `<article class="card${fest ? ' fest' : ''}${big ? ' next' : ''}">
     <a class="card-link" href="#s-${d}">
       <div class="c-date"><span class="dow">${fmt(d, { weekday: 'short' })}</span><span class="dn">${fmt(d, { day: 'numeric' })}</span><span class="mo">${fmt(d, { month: 'short' })}</span></div>
       <div class="c-body">
-        <h3>${fest ? 'Festival' : 'Training'}${d === next ? ' <span class="tag">Next</span>' : ''}</h3>
-        <p class="meta">${lead}${pl}</p>
-        <p class="tally">${tally(c)}</p>${yes}
+        ${big ? `<p class="kicker">Next up · ${when(d)}</p>` : ''}
+        <h3>${fest ? 'Festival' : 'Training'}${fest ? '' : '<span class="hrs">10:00–11:30</span>'}</h3>
+        <p class="meta"><span>${lead}</span><span>${pl}</span></p>
+        <div class="crowd">${avatars(d)}<span class="tally">${tally(c)}</span></div>
       </div>
+      <span class="chev" aria-hidden="true">›</span>
     </a>
     ${iCoach() ? answerBtns(d, me) : ''}
   </article>`;
@@ -150,8 +159,9 @@ function renderSundays() {
   const t = today(), list = sessions(), up = list.filter(d => d >= t), past = list.filter(d => d < t).reverse();
   const todo = iCoach() ? up.filter(d => !answer(d, me)).length : 0;
   app.innerHTML = `<section class="head">
+      <p class="eyebrow">U7 coaching · Season ${season().start.slice(0, 4)}–${season().end.slice(2, 4)}</p>
       <h1>Sundays</h1>
-      <p class="lede">10:00–11:30 · ${up.length ? up.length + ' to go this season' : 'No more Sundays this season'}</p>
+      <p class="lede">${up.length ? up.length + ' to go this season' : 'No more Sundays this season'}</p>
       ${todo ? `<p class="nudge">You haven't answered ${todo} Sunday${todo === 1 ? '' : 's'} yet.</p>` : ''}
     </section>
     <div class="cards">${up.map(d => sundayCard(d, up[0])).join('') || '<p class="empty">Nothing coming up. Set the season dates in Setup.</p>'}</div>
@@ -183,10 +193,10 @@ function planView(date) {
     <div class="row-btns"><button class="btn" type="button" data-act="edit">Build the plan</button></div>`;
   let t = 0;
   const rows = p.blocks.map(b => { const m = mod(b.moduleId), at = clock(t); t += b.mins;
-    return `<li><span class="time">${at}</span><div><p class="bt"><b>${esc(m.title)}</b> <span class="mins">${b.mins} min</span></p>${m.desc ? `<p class="desc">${esc(m.desc)}</p>` : ''}</div></li>`; }).join('');
+    return `<li class="cat-${esc(m.cat || 'other')}"><span class="time">${at}</span><div class="blk"><p class="bt"><b>${esc(m.title)}</b><span class="mins">${b.mins}′</span></p><p class="ctag">${esc(catName(m.cat))}</p>${m.desc ? `<p class="desc">${esc(m.desc)}</p>` : ''}</div></li>`; }).join('');
   const who = p.editedBy ? `Last edited by ${nameOf(p.editedBy)}${p.editedAt ? ', ' + new Date(p.editedAt).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }) : ''}` : '';
-  return `<p class="fitline">${t} of ${SESSION_MINS} min · ${fitNote(t)}</p>
-    <ol class="plan">${rows}<li class="end"><span class="time">${clock(t)}</span><div><b>Finish</b></div></li></ol>
+  return `<p class="fitline">${fitBar(t)}<span><b>${t}</b> of ${SESSION_MINS} min · ${fitNote(t)}</span></p>
+    <ol class="plan">${rows}<li class="end"><span class="time">${clock(t)}</span><div class="blk"><b>Finish</b></div></li></ol>
     <p class="small">${who}</p>
     <div class="row-btns"><button class="btn" type="button" data-act="edit">Edit plan</button><button class="btn ghost" type="button" data-act="copy">Copy as text</button></div>`;
 }
@@ -195,14 +205,14 @@ function planEditor(date) {
   let t = 0;
   const mins = total(draft.blocks);
   const rows = draft.blocks.map((b, i) => { const m = mod(b.moduleId), at = clock(t); t += b.mins;
-    return `<li><span class="time">${at}</span>
+    return `<li class="cat-${esc(m.cat || 'other')}"><span class="time">${at}</span>
       <div class="eb"><b>${esc(m.title)}</b><span class="small">${esc(catName(m.cat))} · min ${m.mins}</span></div>
       <div class="step"><button type="button" data-ed="minus" data-i="${i}" ${b.mins - 5 < m.mins ? 'disabled' : ''} aria-label="5 minutes less">−</button><span class="num">${b.mins}′</span><button type="button" data-ed="plus" data-i="${i}" ${b.mins + 5 > SESSION_MINS ? 'disabled' : ''} aria-label="5 minutes more">+</button></div>
       <div class="move"><button type="button" data-ed="up" data-i="${i}" ${i ? '' : 'disabled'} aria-label="Move up">↑</button><button type="button" data-ed="down" data-i="${i}" ${i < draft.blocks.length - 1 ? '' : 'disabled'} aria-label="Move down">↓</button><button type="button" data-ed="del" data-i="${i}" aria-label="Remove">✕</button></div>
     </li>`; }).join('');
   const others = Object.keys(D.plans).filter(d => d !== date && hasPlan(d)).sort().reverse();
   return `<div class="editor">
-    <p class="fitline sticky"><b>${mins} of ${SESSION_MINS} min</b> · ${fitNote(mins)}</p>
+    <p class="fitline sticky">${fitBar(mins)}<span><b>${mins}</b> of ${SESSION_MINS} min · ${fitNote(mins)}</span></p>
     ${draft.warn ? `<p class="conflict">${draft.warn}</p>` : ''}
     ${rows ? `<ol class="eblocks">${rows}</ol>` : '<p class="empty">Add modules, or start from a past plan.</p>'}
     <div class="row-btns">
@@ -235,15 +245,16 @@ function renderSession(date) {
     return `<option value="${esc(x.id)}" ${p && p.lead === x.id ? 'selected' : ''}>${esc(x.name)}${v ? ' (' + ANS[v].toLowerCase() + ')' : ''}</option>`;
   }).join('');
   app.innerHTML = `<a class="back" href="#sundays">‹ Sundays</a>
-    <section class="head"><h1>${esc(dayLong(date))}</h1>
-      <p class="lede">${fest ? '<span class="tag f">Festival</span>' : 'Training · 10:00–11:30'}</p></section>
+    <section class="head"><p class="eyebrow">${fest ? 'Festival' : 'Training · 10:00–11:30'}${when(date) ? ' · ' + when(date) : ''}</p>
+      <h1>${esc(dayLong(date))}</h1>
+      <div class="crowd">${avatars(date)}<span class="tally">${tally(c)}</span></div></section>
     <section class="panel">
       <h2>Lead coach</h2>
       <select id="lead" aria-label="Lead coach">${leadOpts}</select>
       ${fest ? '' : '<p class="small">The lead builds the plan. Anyone can edit it.</p>'}
     </section>
     <section class="panel">
-      <h2>Who's in <span class="tally">${tally(c)}</span></h2>
+      <h2>Who's in</h2>
       <ul class="who">${order.map(x => `<li><span>${esc(x.name)}${p && p.lead === x.id ? ' <span class="tag">Lead</span>' : ''}</span>${x.id === me ? answerBtns(date, me) : pill(answer(date, x.id))}</li>`).join('')}</ul>
     </section>
     ${fest ? '' : `<section class="panel"><h2>Plan</h2>${draft && draft.date === date ? planEditor(date) : planView(date)}</section>`}
@@ -260,7 +271,7 @@ function renderSession(date) {
 function renderModules() {
   const live = mods().filter(m => !m.archived), arch = mods().filter(m => m.archived);
   const used = id => Object.keys(D.plans).filter(d => plan(d) && plan(d).blocks.some(b => b.moduleId === id)).length;
-  const card = m => `<li class="mod"><div><p class="bt"><b>${esc(m.title)}</b> <span class="mins">${m.mins} min</span></p>
+  const card = m => `<li class="mod cat-${esc(m.cat || 'other')}"><div><p class="bt"><b>${esc(m.title)}</b> <span class="mins">${m.mins} min</span></p>
       ${m.desc ? `<p class="desc">${esc(m.desc)}</p>` : ''}<p class="small">${used(m.id) ? 'In ' + used(m.id) + ' plan' + (used(m.id) === 1 ? '' : 's') : 'Not used yet'}</p></div>
       <button class="btn ghost sm" type="button" data-editmod="${esc(m.id)}">Edit</button></li>`;
   app.innerHTML = `<section class="head"><h1>Modules</h1>
@@ -352,7 +363,7 @@ function openPicker() {
   $('#picker-body').innerHTML = `<h3>Add a module</h3>
     <p class="small" id="pick-note">${total(draft.blocks)} of ${SESSION_MINS} min planned. Tap to add to the end; keep tapping to add more.</p>
     ${CATS.concat([['', 'Other']]).map(([k, nm]) => { const ms = live.filter(m => k ? m.cat === k : !CATS.some(c => c[0] === m.cat));
-      return ms.length ? `<h4>${nm}</h4><div class="pick">${ms.map(m => `<button type="button" class="btn ghost" data-pick="${esc(m.id)}">${esc(m.title)} <span class="mins">${m.mins}′</span></button>`).join('')}</div>` : ''; }).join('')}
+      return ms.length ? `<h4>${nm}</h4><div class="pick">${ms.map(m => `<button type="button" class="btn ghost" data-pick="${esc(m.id)}" data-cat="${esc(m.cat)}">${esc(m.title)} <span class="mins">${m.mins}′</span></button>`).join('')}</div>` : ''; }).join('')}
     <div class="row-btns"><button class="btn" type="button" data-close>Done</button></div>`;
   d.dataset.start = n;
   d.showModal();
@@ -402,6 +413,7 @@ function render() {
   document.querySelectorAll('#nav a').forEach(a => a.setAttribute('aria-current', a.getAttribute('href') === '#' + tab ? 'page' : 'false'));
   const meBtn = $('#me-btn');
   meBtn.hidden = !(me && person(me)); meBtn.textContent = me && person(me) ? person(me).name : '';
+  meBtn.dataset.i = me && person(me) ? initials(person(me).name) : '';
   if (r.startsWith('s-')) renderSession(r.slice(2));
   else if (r === 'grid') renderGrid();
   else if (r === 'modules') renderModules();
@@ -410,6 +422,7 @@ function render() {
 }
 window.addEventListener('hashchange', () => {
   if (draft && !route().startsWith('s-' + draft.date)) draft = null;   // leaving the page drops an unsaved edit
+  ['#picker', '#confirm'].forEach(sel => { if ($(sel).open) $(sel).close(); });   // a dialog never follows you to another page
   render(); scrollTo(0, 0);
 });
 
