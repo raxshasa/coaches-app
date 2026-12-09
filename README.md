@@ -24,7 +24,9 @@ Split across Redis keys so people saving different things never clash:
 
 Saves of a list or a plan carry the revision they were based on; a Lua script compares and sets in one step and refuses a stale one (409). For lists the app re-applies the change to the latest copy and retries. For a plan being edited it keeps your version and says who saved in between, so you choose.
 
-On first load with an empty database the app writes `seed.json`: the season (20 Dec 2026 to 30 May 2027), Ben and Olly, and the modules taken from the Week 3 and Week 7 PDFs.
+On first load with an empty database the app writes `seed.json`: the season (20 Dec 2026 to 30 May 2027), Ben and Olly, and the modules taken from the Week 1, 2, 3, 7 and 13 PDFs.
+
+Modules added to `seed.json` later reach the live library on the next load (`syncSeedModules()` in app.js): a seed module whose id isn't there yet is added once. `seed.json` `updates` (`{ id, field, from, to }`) change a seeded module only while its live value still equals `from`, so edits made in the app are never overwritten.
 
 ## Hosting on Vercel
 1. Import this repo in Vercel. Preset "Other", root `./`, no build settings.

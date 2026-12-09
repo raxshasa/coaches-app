@@ -569,6 +569,25 @@ async function ensureSeed() {
     changed = true;
   }
   if (changed) await reload();
+  await syncSeedModules();
+}
+// New modules added to seed.json after launch reach the live library here: any seed module whose id
+// isn't there yet is added (modules are archived, never deleted, so an id never comes back unwanted).
+// seed.updates change a seeded module's field only while it still has the old seed value,
+// so nobody's own edits get overwritten.
+async function syncSeedModules() {
+  if (D.offline || !D.modules.data) return;
+  seed = seed || await (await fetch('seed.json')).json();
+  const ups = seed.updates || [];
+  const due = l => seed.modules.some(s => !l.some(m => m.id === s.id)) ||
+    ups.some(u => { const m = l.find(x => x.id === u.id); return m && m[u.field] === u.from; });
+  if (!due(D.modules.data)) return;
+  await updateDoc('modules', l => {
+    if (!due(l)) return false;
+    seed.modules.forEach(s => { if (!l.some(m => m.id === s.id)) l.push(clone(s)); });
+    ups.forEach(u => { const m = l.find(x => x.id === u.id); if (m && m[u.field] === u.from) m[u.field] = u.to; });
+    return l;
+  });
 }
 (async function boot() {
   try {

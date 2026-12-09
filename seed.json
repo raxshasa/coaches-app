@@ -1,25 +1,133 @@
 {
-  "season": { "start": "2026-12-20", "end": "2027-05-30", "removed": [], "festivals": [] },
+  "season": {
+    "start": "2026-12-20",
+    "end": "2027-05-30",
+    "removed": [],
+    "festivals": []
+  },
   "coaches": [
-    { "id": "ben", "name": "Ben", "role": "coach" },
-    { "id": "olly", "name": "Olly", "role": "coach" }
+    {
+      "id": "ben",
+      "name": "Ben",
+      "role": "coach"
+    },
+    {
+      "id": "olly",
+      "name": "Olly",
+      "role": "coach"
+    }
   ],
   "modules": [
-    { "id": "warm-up-run", "cat": "warmup", "mins": 5, "title": "Warm-up run",
-      "desc": "Steady run, stopping for star jumps, high knees and bum kicks on the move. Mix in changes of pace. Keep it dynamic and fun." },
-    { "id": "assault-course", "cat": "drill", "mins": 15, "title": "Assault course race",
-      "desc": "Out: 4 hurdles, 4 posts close enough to side-step through, try box. Back: ladder (a foot in every box), then a moving back/side pass with a coach and back again, score in the final try box." },
-    { "id": "gauntlet", "cat": "drill", "mins": 15, "title": "Gauntlet",
-      "desc": "Needs a description: add how we run it and the variations." },
-    { "id": "passing-lanes", "cat": "drill", "mins": 15, "title": "Passing lanes",
-      "desc": "Four attacking lanes marked with cones, 6 cones for defenders. Defenders can't come forward and only need to touch the attacker." },
-    { "id": "small-sided-games", "cat": "game", "mins": 20, "title": "3v3 / 4v4 games",
-      "desc": "Max 4-a-side on max 20 × 12 m, size 3 ball, 10 min per game. Tag rules: no tackling, no kicking, no diving to score, pass within 3 seconds of a tag." },
-    { "id": "prison-break", "cat": "game", "mins": 15, "title": "Prison Break",
-      "desc": "Donut marker in each square, kids circle it, hand on the shoulder in front, inside foot touching the marker. Four guards outside. On \"Prison break!\" they escape past the guards. Two tags each; lose both and you're a guard. Last prisoner wins." },
-    { "id": "drink-break", "cat": "break", "mins": 5, "title": "Drink break", "desc": "" },
-    { "id": "snack-break", "cat": "break", "mins": 5, "title": "Drink and snack break", "desc": "" },
-    { "id": "treds", "cat": "closeout", "mins": 5, "title": "TREDS closeout",
-      "desc": "Teamwork, Respect, Enjoyment, Discipline, Sportsmanship." }
+    {
+      "id": "warm-up-run",
+      "cat": "warmup",
+      "mins": 5,
+      "title": "Warm-up run",
+      "desc": "Steady run, stopping for star jumps, high knees and bum kicks on the move. Mix in changes of pace. Keep it dynamic and fun."
+    },
+    {
+      "id": "assault-course",
+      "cat": "drill",
+      "mins": 10,
+      "title": "Assault course race",
+      "desc": "Out: 4 hurdles, 4 posts close enough to side-step through, try box. Back: ladder (a foot in every box), then a moving back/side pass with a coach and back again, score in the final try box."
+    },
+    {
+      "id": "gauntlet",
+      "cat": "drill",
+      "mins": 10,
+      "title": "Gauntlet",
+      "desc": "Like Gladiators: each defender has their own tag zone, the attacker runs the length with a ball. Tagged? Keep going to the end. Hand the ball to the next player waiting there, who runs it back the other way."
+    },
+    {
+      "id": "gauntlet-2v1",
+      "cat": "drill",
+      "mins": 15,
+      "title": "Gauntlet 2 v 1",
+      "desc": "Gauntlet area, but 2 attackers run up it with one defender coming the other way to tag or intercept. Progress to 3 attackers v 2 defenders."
+    },
+    {
+      "id": "nevada-smith",
+      "cat": "drill",
+      "mins": 15,
+      "title": "Nevada Smith",
+      "desc": "Two teams of 4 face each other across an 8 × 5 m \"swamp\": bandits and Nevada Smiths. A Nevada Smith takes the treasure (ball) and tries to escape out the side (1 pt) or far end (2 pts) without being tagged; bandits get 1 pt per capture. Swap once every Smith has had a go. Call: look for space, short steps, head up, fast feet."
+    },
+    {
+      "id": "passing-lanes",
+      "cat": "drill",
+      "mins": 15,
+      "title": "Passing lanes",
+      "desc": "Four attacking lanes marked with cones, 6 cones for defenders. Defenders can't come forward and only need to touch the attacker."
+    },
+    {
+      "id": "coconut-shy",
+      "cat": "drill",
+      "mins": 10,
+      "title": "Coconut shy",
+      "desc": "Donuts raised on the tall ladders. Kids run forward to a cone and try to pass through the hole of a donut. If a team completes it, the coaches do burpees or push-ups."
+    },
+    {
+      "id": "small-sided-games",
+      "cat": "game",
+      "mins": 20,
+      "title": "3v3 / 4v4 games",
+      "desc": "Max 4-a-side on max 20 × 12 m, size 3 ball, 10 min per game. Tag rules: no tackling, no kicking, no diving to score, pass within 3 seconds of a tag."
+    },
+    {
+      "id": "prison-break",
+      "cat": "game",
+      "mins": 15,
+      "title": "Prison Break",
+      "desc": "Donut marker in each square, kids circle it, hand on the shoulder in front, inside foot touching the marker. Four guards outside. On \"Prison break!\" they escape past the guards. Two tags each; lose both and you're a guard. Last prisoner wins."
+    },
+    {
+      "id": "bulldog",
+      "cat": "game",
+      "mins": 10,
+      "title": "Bulldog",
+      "desc": "Tag version: bulldogs in the middle, everyone else runs end to end on the call. Tagged runners become bulldogs. Last one left wins."
+    },
+    {
+      "id": "drink-break",
+      "cat": "break",
+      "mins": 5,
+      "title": "Drink break",
+      "desc": ""
+    },
+    {
+      "id": "snack-break",
+      "cat": "break",
+      "mins": 5,
+      "title": "Drink and snack break",
+      "desc": ""
+    },
+    {
+      "id": "treds",
+      "cat": "closeout",
+      "mins": 5,
+      "title": "TREDS closeout",
+      "desc": "Teamwork, Respect, Enjoyment, Discipline, Sportsmanship."
+    }
+  ],
+  "updates": [
+    {
+      "id": "gauntlet",
+      "field": "desc",
+      "from": "Needs a description: add how we run it and the variations.",
+      "to": "Like Gladiators: each defender has their own tag zone, the attacker runs the length with a ball. Tagged? Keep going to the end. Hand the ball to the next player waiting there, who runs it back the other way."
+    },
+    {
+      "id": "gauntlet",
+      "field": "mins",
+      "from": 15,
+      "to": 10
+    },
+    {
+      "id": "assault-course",
+      "field": "mins",
+      "from": 15,
+      "to": 10
+    }
   ]
 }
